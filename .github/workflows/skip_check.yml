@@ -1,0 +1,21 @@
+# Faithful reproduction of bazelbuild/bazel-central-registry/.github/workflows/skip_check.yml
+# (harden-runner wrapper omitted; token uses GITHUB_TOKEN since we don't hold BCR's secret —
+#  GITHUB_TOKEN with issues:write is sufficient for the addLabels call the action makes).
+name: skip_check
+on:
+  issue_comment:
+    types: [created, edited]
+permissions:
+  contents: read
+jobs:
+  comment_bot:
+    if: startsWith(github.event.comment.body, '@bazel-io skip_check ')
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Run bot (real BCR action, pinned SHA)
+        uses: bazelbuild/continuous-integration/actions/bcr-pr-reviewer@7afbb2fc86b7d22df3372009919f467086cce73d
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          action-type: skip_check
